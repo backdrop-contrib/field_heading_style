@@ -66,12 +66,16 @@ function field_heading_style_field_validate($entity_type, $entity, $field, $inst
 function field_heading_style_field_presave($entity_type, $entity, $field, $instance, $langcode, &$items) {
   foreach ($items as $delta => &$item) {
     // Flatten the fieldset before saving.
-    $item['heading_style'] = $item['heading']['heading_style'];
-    $item['heading_text'] = $item['heading']['heading_text'];
+    if (isset($item['heading'])) {
+      foreach ($item['heading'] as $key => $value) {
+        $item[$key] = $value;
+      }
+      unset($item['heading']);
+    }
     // For icons, ensure a value is set even if the fields are not used.
-    $heading_icon = $item['heading']['heading_icon'] ?? 0;
+    $heading_icon = $item['heading_icon'] ?? 0;
     $item['heading_icon'] = $heading_icon;
-    $heading_icon_field = $heading_icon ? $item['heading']['heading_icon_field'] : NULL;
+    $heading_icon_field = $heading_icon ? $item['heading_icon_field'] : NULL;
     $item['heading_icon_field'] = $heading_icon_field;
     // Retrieve the key value of the selected icon field.
     $icon_field = $heading_icon && !is_null($heading_icon_field) ? $entity->{$item['heading_icon_field']}[$entity->langcode] : array();
